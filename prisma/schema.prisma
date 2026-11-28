@@ -856,6 +856,7 @@ model ForumPost {
   author        User           @relation(fields: [authorId], references: [id], onDelete: Cascade)
   title         String
   content       String         @db.Text
+  imageBase64   String?        @db.Text
   category      String         @default("GENERAL")
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
