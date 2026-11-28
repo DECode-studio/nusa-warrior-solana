@@ -52,6 +52,7 @@ export const ROUTES = {
   USER_SHOP: (lang: SupportedLocale = DEFAULT_LOCALE) => `/${lang}/user/shop`,
   USER_AUCTION: (lang: SupportedLocale = DEFAULT_LOCALE) => `/${lang}/user/auction`,
   USER_TRANSACTIONS: (lang: SupportedLocale = DEFAULT_LOCALE) => `/${lang}/user/transaction`,
+  USER_FORUM: (lang: SupportedLocale = DEFAULT_LOCALE) => `/${lang}/user/forum`,
 
   // 3. Admin Category Routes (Console Panel Style, .env Auth)
   ADMIN: (lang: SupportedLocale = DEFAULT_LOCALE) => `/${lang}/admin/dashboard`,
@@ -155,6 +156,12 @@ export const USER_NAV_ITEMS: readonly PanelNavItem[] = [
     href: ROUTES.USER_TRANSACTIONS,
     labelKey: "userNav.transactions",
     icon: "ReceiptText",
+  },
+  {
+    key: "forum",
+    href: ROUTES.USER_FORUM,
+    labelKey: "userNav.forum",
+    icon: "MessageSquare",
   },
 ] as const;
 

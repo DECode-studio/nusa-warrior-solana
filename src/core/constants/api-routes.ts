@@ -101,6 +101,7 @@ export const TEAM_API_ROUTES = {
   list: `${API_BASE_PATHS.v1}/team`,
 } as const;
 
+<<<<<<< HEAD
 export const AUCTION_API_ROUTES = {
   list: `${API_BASE_PATHS.v1}/auctions`,
   prepareCreate: `${API_BASE_PATHS.v1}/auctions/prepare`,
@@ -108,6 +109,21 @@ export const AUCTION_API_ROUTES = {
   managePrepare: (id: string) => `${API_BASE_PATHS.v1}/auctions/${id}/manage-prepare`,
   bids: (id: string) => `${API_BASE_PATHS.v1}/auctions/${id}/bids`,
   finalize: (id: string) => `${API_BASE_PATHS.v1}/auctions/${id}/finalize`,
+=======
+export const FORUM_API_ROUTES = {
+  posts: `${API_BASE_PATHS.v1}/forum/posts`,
+  postDetail: (id: string) => `${API_BASE_PATHS.v1}/forum/posts/${id}`,
+  comments: (postId: string) => `${API_BASE_PATHS.v1}/forum/posts/${postId}/comments`,
+  deleteComment: (commentId: string) => `${API_BASE_PATHS.v1}/forum/comments/${commentId}`,
+} as const;
+
+export const NOTIFICATION_API_ROUTES = {
+  list: `${API_BASE_PATHS.v1}/notifications`,
+  markAllRead: `${API_BASE_PATHS.v1}/notifications/read-all`,
+  markRead: (id: string) => `${API_BASE_PATHS.v1}/notifications/${id}/read`,
+  tokens: `${API_BASE_PATHS.v1}/notifications/tokens`,
+  tokenDetail: (id: string) => `${API_BASE_PATHS.v1}/notifications/tokens/${id}`,
+>>>>>>> b0aa840 (feat: penambahan fitur forum diskusi)
 } as const;
 
 export const ADMIN_API_ROUTES = {
@@ -148,6 +164,8 @@ export const API_ROUTES = {
   LEAGUES: LEAGUE_API_ROUTES,
   STORY_MODE: STORY_MODE_API_ROUTES,
   TEAM: TEAM_API_ROUTES,
+  FORUM: FORUM_API_ROUTES,
+  NOTIFICATIONS: NOTIFICATION_API_ROUTES,
   SHOP: {
     DECKS: SHOP_API_ROUTES.decks,
     CHECKOUT_PREPARE: SHOP_API_ROUTES.checkoutPrepare,
