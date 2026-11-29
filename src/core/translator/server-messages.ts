@@ -273,56 +273,6 @@ const TRANSLATIONS: Record<string, { id?: string; en: string; zh: string }> = {
   "Nama pelapor minimal 2 karakter.": { en: "The reporter name must be at least 2 characters long.", zh: "报告者姓名至少需要 2 个字符。" },
   "Deskripsi koreksi minimal 10 karakter.": { en: "The correction description must be at least 10 characters long.", zh: "勘误描述至少需要 10 个字符。" },
   "Hasil pertandingan hanya dicatat oleh server saat match authoritative selesai.": { en: "Match results are recorded by the server when an authoritative match ends.", zh: "权威对局结束时，服务器会记录对局结果。" },
-  "server.forum.invalidImageFormat": {
-    id: "Format gambar tidak valid. Gunakan PNG, JPG, WEBP, atau GIF.",
-    en: "Invalid image format. Use PNG, JPG, WEBP, or GIF.",
-    zh: "图片格式无效。请使用 PNG、JPG、WEBP 或 GIF。",
-  },
-  "server.forum.imageTooLarge": {
-    id: "Ukuran gambar maksimal 100 KB.",
-    en: "Maximum image size is 100 KB.",
-    zh: "图片大小不能超过 100 KB。",
-  },
-  "server.forum.postNotFound": {
-    id: "Topik forum tidak ditemukan.",
-    en: "Forum topic not found.",
-    zh: "未找到论坛主题。",
-  },
-  "server.forum.titleTooShort": {
-    id: "Judul topik minimal 3 karakter.",
-    en: "Topic title must be at least 3 characters.",
-    zh: "主题标题至少需要 3 个字符。",
-  },
-  "server.forum.contentTooShort": {
-    id: "Isi topik minimal 5 karakter.",
-    en: "Topic content must be at least 5 characters.",
-    zh: "主题内容至少需要 5 个字符。",
-  },
-  "server.forum.deletePostForbidden": {
-    id: "Anda tidak berhak menghapus topik ini.",
-    en: "You do not have permission to delete this topic.",
-    zh: "您无权删除此主题。",
-  },
-  "server.forum.commentEmpty": {
-    id: "Komentar tidak boleh kosong.",
-    en: "Comment cannot be empty.",
-    zh: "评论不能为空。",
-  },
-  "server.forum.parentCommentNotFound": {
-    id: "Komentar induk tidak ditemukan pada topik ini.",
-    en: "Parent comment was not found in this topic.",
-    zh: "未在此主题中找到父评论。",
-  },
-  "server.forum.commentNotFound": {
-    id: "Komentar tidak ditemukan.",
-    en: "Comment not found.",
-    zh: "未找到评论。",
-  },
-  "server.forum.deleteCommentForbidden": {
-    id: "Anda tidak berhak menghapus komentar ini.",
-    en: "You do not have permission to delete this comment.",
-    zh: "您无权删除此评论。",
-  },
 };
 
 const CODE_MESSAGES: Record<string, { key: string; id: string; en: string; zh: string }> = {
@@ -457,7 +407,7 @@ export function localizeServerMessage(
   const translated = TRANSLATIONS[source];
   if (translated) {
     return {
-      messageKey: source.startsWith("server.") ? source : keyFromMessage(source),
+      messageKey: keyFromMessage(source),
       message: locale === "id" ? translated.id ?? source : translated[locale],
     };
   }
@@ -521,10 +471,7 @@ export function localizeMessageKey(
     }
   }
 
-  const directTranslation = TRANSLATIONS[messageKey];
-  const source = directTranslation
-    ? messageKey
-    : Object.keys(TRANSLATIONS).find((entry) => keyFromMessage(entry) === messageKey);
+  const source = Object.keys(TRANSLATIONS).find((entry) => keyFromMessage(entry) === messageKey);
   const template = source
     ? locale === "id" ? TRANSLATIONS[source].id ?? source : TRANSLATIONS[source][locale]
     : undefined;

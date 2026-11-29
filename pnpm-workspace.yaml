@@ -1,5 +1,4 @@
 allowBuilds:
-  '@firebase/util': false
   "@prisma/client": true
   "@prisma/engines": true
   '@stellar/stellar-sdk': true
