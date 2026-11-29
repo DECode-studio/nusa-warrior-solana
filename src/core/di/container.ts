@@ -21,15 +21,12 @@ import { TeamRemoteDataSource } from "@/client/data/team/datasource/team_remote_
 import { TeamRepositoryImpl } from "@/client/data/team/repository/team_repository_impl";
 import { SolanaTokenRemoteDataSource } from "@/client/data/solana-token/datasource/solana_token_remote_datasource";
 import { SolanaTokenRepositoryImpl } from "@/client/data/solana-token/repository/solana_token_repository_impl";
-<<<<<<< HEAD
 import { AuctionRemoteDataSource } from "@/client/data/auction/datasource/auction_remote_datasource";
 import { AuctionRepositoryImpl } from "@/client/data/auction/repository/auction_repository_impl";
-=======
 import { ForumRemoteDataSource } from "@/client/data/forum/datasource/forum_remote_datasource";
 import { ForumRepositoryImpl } from "@/client/data/forum/repository/forum_repository_impl";
 import { NotificationRemoteDataSource } from "@/client/data/notification/datasource/notification_remote_datasource";
 import { NotificationRepositoryImpl } from "@/client/data/notification/repository/notification_repository_impl";
->>>>>>> b0aa840 (feat: penambahan fitur forum diskusi)
 import { AuthUseCase } from "@/client/domain/auth/usecase/auth_usecase";
 import { BattleUseCase } from "@/client/domain/battle/usecase/battle_usecase";
 import { LeagueUseCase } from "@/client/domain/league/usecase/league_usecase";
@@ -41,12 +38,9 @@ import { StoryModeUseCase } from "@/client/domain/story-mode/usecase/story_mode_
 import { CustomCardUseCase } from "@/client/domain/custom-card/usecase/custom_card_usecase";
 import { TeamUseCase } from "@/client/domain/team/usecase/team_usecase";
 import { SolanaTokenUseCase } from "@/client/domain/solana-token/usecase/solana_token_usecase";
-<<<<<<< HEAD
 import { AuctionUseCase } from "@/client/domain/auction/usecase/auction_usecase";
-=======
 import { ForumUseCase } from "@/client/domain/forum/usecase/forum_usecase";
 import { NotificationUseCase } from "@/client/domain/notification/usecase/notification_usecase";
->>>>>>> b0aa840 (feat: penambahan fitur forum diskusi)
 import {
   AUTH_REPOSITORY_TOKEN,
   AUTH_USECASE_TOKEN,
@@ -70,15 +64,12 @@ import {
   TEAM_USECASE_TOKEN,
   SOLANA_TOKEN_REPOSITORY_TOKEN,
   SOLANA_TOKEN_USECASE_TOKEN,
-<<<<<<< HEAD
   AUCTION_REPOSITORY_TOKEN,
   AUCTION_USECASE_TOKEN,
-=======
   FORUM_REPOSITORY_TOKEN,
   FORUM_USECASE_TOKEN,
   NOTIFICATION_REPOSITORY_TOKEN,
   NOTIFICATION_USECASE_TOKEN,
->>>>>>> b0aa840 (feat: penambahan fitur forum diskusi)
 } from "./tokens";
 
 const container = new Container();
@@ -94,12 +85,9 @@ container.bind(StoryModeRemoteDataSource);
 container.bind(CustomCardRemoteDataSource);
 container.bind(TeamRemoteDataSource);
 container.bind(SolanaTokenRemoteDataSource);
-<<<<<<< HEAD
 container.bind(AuctionRemoteDataSource);
-=======
 container.bind(ForumRemoteDataSource);
 container.bind(NotificationRemoteDataSource);
->>>>>>> b0aa840 (feat: penambahan fitur forum diskusi)
 
 container.bind({
   provide: CARD_REPOSITORY_TOKEN,
@@ -146,17 +134,16 @@ container.bind({
   useClass: SolanaTokenRepositoryImpl,
 });
 container.bind({
-<<<<<<< HEAD
   provide: AUCTION_REPOSITORY_TOKEN,
   useClass: AuctionRepositoryImpl,
-=======
+});
+container.bind({
   provide: FORUM_REPOSITORY_TOKEN,
   useClass: ForumRepositoryImpl,
 });
 container.bind({
   provide: NOTIFICATION_REPOSITORY_TOKEN,
   useClass: NotificationRepositoryImpl,
->>>>>>> b0aa840 (feat: penambahan fitur forum diskusi)
 });
 
 container.bind({
@@ -204,17 +191,16 @@ container.bind({
   useClass: SolanaTokenUseCase,
 });
 container.bind({
-<<<<<<< HEAD
   provide: AUCTION_USECASE_TOKEN,
   useClass: AuctionUseCase,
-=======
+});
+container.bind({
   provide: FORUM_USECASE_TOKEN,
   useClass: ForumUseCase,
 });
 container.bind({
   provide: NOTIFICATION_USECASE_TOKEN,
   useClass: NotificationUseCase,
->>>>>>> b0aa840 (feat: penambahan fitur forum diskusi)
 });
 
 export function getService<T>(token: Token<T>): T {
