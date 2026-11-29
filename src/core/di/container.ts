@@ -23,10 +23,6 @@ import { SolanaTokenRemoteDataSource } from "@/client/data/solana-token/datasour
 import { SolanaTokenRepositoryImpl } from "@/client/data/solana-token/repository/solana_token_repository_impl";
 import { AuctionRemoteDataSource } from "@/client/data/auction/datasource/auction_remote_datasource";
 import { AuctionRepositoryImpl } from "@/client/data/auction/repository/auction_repository_impl";
-import { ForumRemoteDataSource } from "@/client/data/forum/datasource/forum_remote_datasource";
-import { ForumRepositoryImpl } from "@/client/data/forum/repository/forum_repository_impl";
-import { NotificationRemoteDataSource } from "@/client/data/notification/datasource/notification_remote_datasource";
-import { NotificationRepositoryImpl } from "@/client/data/notification/repository/notification_repository_impl";
 import { AuthUseCase } from "@/client/domain/auth/usecase/auth_usecase";
 import { BattleUseCase } from "@/client/domain/battle/usecase/battle_usecase";
 import { LeagueUseCase } from "@/client/domain/league/usecase/league_usecase";
@@ -39,8 +35,6 @@ import { CustomCardUseCase } from "@/client/domain/custom-card/usecase/custom_ca
 import { TeamUseCase } from "@/client/domain/team/usecase/team_usecase";
 import { SolanaTokenUseCase } from "@/client/domain/solana-token/usecase/solana_token_usecase";
 import { AuctionUseCase } from "@/client/domain/auction/usecase/auction_usecase";
-import { ForumUseCase } from "@/client/domain/forum/usecase/forum_usecase";
-import { NotificationUseCase } from "@/client/domain/notification/usecase/notification_usecase";
 import {
   AUTH_REPOSITORY_TOKEN,
   AUTH_USECASE_TOKEN,
@@ -66,10 +60,6 @@ import {
   SOLANA_TOKEN_USECASE_TOKEN,
   AUCTION_REPOSITORY_TOKEN,
   AUCTION_USECASE_TOKEN,
-  FORUM_REPOSITORY_TOKEN,
-  FORUM_USECASE_TOKEN,
-  NOTIFICATION_REPOSITORY_TOKEN,
-  NOTIFICATION_USECASE_TOKEN,
 } from "./tokens";
 
 const container = new Container();
@@ -86,8 +76,6 @@ container.bind(CustomCardRemoteDataSource);
 container.bind(TeamRemoteDataSource);
 container.bind(SolanaTokenRemoteDataSource);
 container.bind(AuctionRemoteDataSource);
-container.bind(ForumRemoteDataSource);
-container.bind(NotificationRemoteDataSource);
 
 container.bind({
   provide: CARD_REPOSITORY_TOKEN,
@@ -137,14 +125,6 @@ container.bind({
   provide: AUCTION_REPOSITORY_TOKEN,
   useClass: AuctionRepositoryImpl,
 });
-container.bind({
-  provide: FORUM_REPOSITORY_TOKEN,
-  useClass: ForumRepositoryImpl,
-});
-container.bind({
-  provide: NOTIFICATION_REPOSITORY_TOKEN,
-  useClass: NotificationRepositoryImpl,
-});
 
 container.bind({
   provide: CARD_USECASE_TOKEN,
@@ -193,14 +173,6 @@ container.bind({
 container.bind({
   provide: AUCTION_USECASE_TOKEN,
   useClass: AuctionUseCase,
-});
-container.bind({
-  provide: FORUM_USECASE_TOKEN,
-  useClass: ForumUseCase,
-});
-container.bind({
-  provide: NOTIFICATION_USECASE_TOKEN,
-  useClass: NotificationUseCase,
 });
 
 export function getService<T>(token: Token<T>): T {
