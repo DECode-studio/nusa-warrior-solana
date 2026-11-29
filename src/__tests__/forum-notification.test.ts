@@ -1,4 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
+import { FORUM_ERROR_KEYS } from "@/core/constants/translator-keys";
 import type { ForumRepository } from "@/server/modules/forum/domain/forum.repository";
 import type { NotificationRepository } from "@/server/modules/notification/domain/notification.repository";
 import type { SessionPayload } from "@/server/shared/auth/session";
@@ -251,7 +252,7 @@ describe("ForumUseCase & NotificationUseCase (FCM)", () => {
         imageBase64: `data:image/svg+xml;base64,${Buffer.from("<svg/>").toString("base64")}`,
         category: "STRATEGY",
       })
-    ).rejects.toThrow("Format gambar tidak valid");
+    ).rejects.toThrow(FORUM_ERROR_KEYS.INVALID_IMAGE_FORMAT);
 
     const oversizedPng = `data:image/png;base64,${Buffer.alloc(100 * 1024 + 1, 1).toString("base64")}`;
     await expect(
@@ -261,6 +262,6 @@ describe("ForumUseCase & NotificationUseCase (FCM)", () => {
         imageBase64: oversizedPng,
         category: "STRATEGY",
       })
-    ).rejects.toThrow("Ukuran gambar maksimal 100 KB.");
+    ).rejects.toThrow(FORUM_ERROR_KEYS.IMAGE_TOO_LARGE);
   });
 });

@@ -12,9 +12,12 @@ import type {
 
 @injectable()
 export class NotificationRemoteDataSource {
-  public async getNotifications(limit = 30): Promise<NotificationFeedApiResponse> {
+  public async getNotifications(
+    page = 1,
+    limit = 30
+  ): Promise<NotificationFeedApiResponse> {
     return apiClient.get<NotificationFeedApiResponse>(
-      `${API_ROUTES.NOTIFICATIONS.list}?limit=${limit}`
+      `${API_ROUTES.NOTIFICATIONS.list}?page=${page}&limit=${limit}`
     );
   }
 

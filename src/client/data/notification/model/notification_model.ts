@@ -15,6 +15,7 @@ export interface MarkAllReadApiResponse {
 export interface RegisterNotificationTokenApiRequest {
   readonly token: string;
   readonly platform?: string;
+  /** Human-readable browser/device name (e.g. "Google Chrome") for token management UI. */
   readonly deviceLabel?: string | null;
 }
 

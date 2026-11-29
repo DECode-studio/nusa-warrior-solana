@@ -1,4 +1,8 @@
 import "server-only";
+import {
+  FORUM_ERROR_KEYS,
+  NOTIFICATION_MESSAGE_KEYS,
+} from "@/core/constants/translator-keys";
 import { AppError } from "@/server/shared/errors/app-error";
 import type { SessionPayload } from "@/server/shared/auth/session";
 import { notificationUseCase } from "@/server/modules/notification/application/notification.usecase";
@@ -30,15 +34,13 @@ function validateForumImageBase64(raw?: string | null): string | null {
 
   const match = FORUM_IMAGE_DATA_URL_REGEX.exec(trimmed);
   if (!match) {
-    throw AppError.validation(
-      "Format gambar tidak valid. Gunakan PNG, JPG, WEBP, atau GIF."
-    );
+    throw AppError.validation(FORUM_ERROR_KEYS.INVALID_IMAGE_FORMAT);
   }
 
   const base64Payload = match[2];
   const byteLength = Buffer.from(base64Payload, "base64").byteLength;
   if (byteLength === 0 || byteLength > MAX_FORUM_IMAGE_BYTES) {
-    throw AppError.validation("Ukuran gambar maksimal 100 KB.");
+    throw AppError.validation(FORUM_ERROR_KEYS.IMAGE_TOO_LARGE);
   }
 
   return trimmed;
@@ -69,7 +71,7 @@ export class ForumUseCase {
   public async getPostDetail(postId: string): Promise<ForumPostDetailDto> {
     const post = await this.repo.findPostById(postId);
     if (!post) {
-      throw AppError.notFound("Topik forum tidak ditemukan.");
+      throw AppError.notFound(FORUM_ERROR_KEYS.POST_NOT_FOUND);
     }
     return post;
   }
@@ -83,10 +85,10 @@ export class ForumUseCase {
     const category = (command.category?.trim() || "GENERAL").toUpperCase();
 
     if (title.length < 3) {
-      throw AppError.validation("Judul topik minimal 3 karakter.");
+      throw AppError.validation(FORUM_ERROR_KEYS.TITLE_TOO_SHORT);
     }
     if (content.length < 5) {
-      throw AppError.validation("Isi topik minimal 5 karakter.");
+      throw AppError.validation(FORUM_ERROR_KEYS.CONTENT_TOO_SHORT);
     }
 
     const imageBase64 = validateForumImageBase64(command.imageBase64);
@@ -106,13 +108,13 @@ export class ForumUseCase {
   ): Promise<void> {
     const post = await this.repo.findPostSummaryById(postId);
     if (!post) {
-      throw AppError.notFound("Topik forum tidak ditemukan.");
+      throw AppError.notFound(FORUM_ERROR_KEYS.POST_NOT_FOUND);
     }
 
     const isModerator =
       session.role === "ADMIN" || session.role === "CURATOR";
     if (post.authorId !== session.userId && !isModerator) {
-      throw AppError.forbidden("Anda tidak berhak menghapus topik ini.");
+      throw AppError.forbidden(FORUM_ERROR_KEYS.DELETE_POST_FORBIDDEN);
     }
 
     await this.repo.softDeletePost(postId);
@@ -125,12 +127,12 @@ export class ForumUseCase {
   ): Promise<ForumCommentDto> {
     const content = command.content.trim();
     if (!content) {
-      throw AppError.validation("Komentar tidak boleh kosong.");
+      throw AppError.validation(FORUM_ERROR_KEYS.COMMENT_EMPTY);
     }
 
     const post = await this.repo.findPostSummaryById(postId);
     if (!post) {
-      throw AppError.notFound("Topik forum tidak ditemukan.");
+      throw AppError.notFound(FORUM_ERROR_KEYS.POST_NOT_FOUND);
     }
 
     const parentId = command.parentId?.trim() || null;
@@ -139,7 +141,7 @@ export class ForumUseCase {
     if (parentId) {
       const parentComment = await this.repo.findCommentById(parentId);
       if (!parentComment || parentComment.postId !== postId) {
-        throw AppError.notFound("Komentar induk tidak ditemukan pada topik ini.");
+        throw AppError.notFound(FORUM_ERROR_KEYS.PARENT_COMMENT_NOT_FOUND);
       }
       parentCommentAuthorId = parentComment.authorId;
     }
@@ -153,14 +155,17 @@ export class ForumUseCase {
 
     const targetUrl = `/user/forum?postId=${encodeURIComponent(postId)}&commentId=${encodeURIComponent(comment.id)}`;
     const preview = truncatePreview(content);
+    const topicTitle = truncatePreview(post.title, 48);
 
     if (parentId && parentCommentAuthorId && parentCommentAuthorId !== session.userId) {
       await notificationUseCase.notifyUser({
         recipientId: parentCommentAuthorId,
         actorId: session.userId,
         type: "FORUM_REPLY",
-        title: `${session.name} membalas komentarmu`,
-        body: `"${preview}" di topik "${truncatePreview(post.title, 48)}"`,
+        title: NOTIFICATION_MESSAGE_KEYS.FORUM_REPLY_TITLE,
+        body: preview,
+        pushTitle: `${session.name} membalas komentarmu`,
+        pushBody: `"${preview}" di topik "${topicTitle}"`,
         targetUrl,
         postId,
         commentId: comment.id,
@@ -170,8 +175,10 @@ export class ForumUseCase {
         recipientId: post.authorId,
         actorId: session.userId,
         type: "FORUM_COMMENT",
-        title: `${session.name} mengomentari topikmu`,
-        body: `"${preview}" di topik "${truncatePreview(post.title, 48)}"`,
+        title: NOTIFICATION_MESSAGE_KEYS.FORUM_COMMENT_TITLE,
+        body: preview,
+        pushTitle: `${session.name} mengomentari topikmu`,
+        pushBody: `"${preview}" di topik "${topicTitle}"`,
         targetUrl,
         postId,
         commentId: comment.id,
@@ -187,13 +194,13 @@ export class ForumUseCase {
   ): Promise<void> {
     const comment = await this.repo.findCommentById(commentId);
     if (!comment) {
-      throw AppError.notFound("Komentar tidak ditemukan.");
+      throw AppError.notFound(FORUM_ERROR_KEYS.COMMENT_NOT_FOUND);
     }
 
     const isModerator =
       session.role === "ADMIN" || session.role === "CURATOR";
     if (comment.authorId !== session.userId && !isModerator) {
-      throw AppError.forbidden("Anda tidak berhak menghapus komentar ini.");
+      throw AppError.forbidden(FORUM_ERROR_KEYS.DELETE_COMMENT_FORBIDDEN);
     }
 
     await this.repo.softDeleteComment(commentId);

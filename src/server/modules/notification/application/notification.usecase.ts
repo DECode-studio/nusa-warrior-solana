@@ -21,9 +21,10 @@ export class NotificationUseCase {
 
   public async listNotifications(
     userId: string,
+    page?: number,
     limit?: number
   ): Promise<NotificationListResult> {
-    return this.repo.listForUser(userId, limit);
+    return this.repo.listForUser(userId, page, limit);
   }
 
   public async markAsRead(
@@ -89,8 +90,8 @@ export class NotificationUseCase {
     );
     if (activeTokens.length > 0) {
       const dispatch = await fcmNotificationService.sendToTokens(activeTokens, {
-        title: input.title,
-        body: input.body,
+        title: input.pushTitle ?? input.title,
+        body: input.pushBody ?? input.body,
         targetUrl: input.targetUrl,
         data: {
           notificationId: notification.id,

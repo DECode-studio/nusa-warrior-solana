@@ -1,5 +1,5 @@
 import "server-only";
-import type { Notification, NotificationToken, User } from "@prisma/client";
+import type { ForumPost, Notification, NotificationToken, User } from "@prisma/client";
 import { prisma } from "@/server/shared/db/prisma";
 import type {
   CreateNotificationInput,
@@ -10,11 +10,28 @@ import type {
   UpsertNotificationTokenInput,
 } from "../domain/notification.repository";
 
-type NotificationWithActor = Notification & {
+type NotificationWithRelations = Notification & {
   actor: Pick<User, "id" | "name" | "avatarUrl"> | null;
+  post: Pick<ForumPost, "id" | "title"> | null;
 };
 
-function mapNotificationToDto(record: NotificationWithActor): NotificationDto {
+const NOTIFICATION_INCLUDE = {
+  actor: {
+    select: {
+      id: true,
+      name: true,
+      avatarUrl: true,
+    },
+  },
+  post: {
+    select: {
+      id: true,
+      title: true,
+    },
+  },
+} as const;
+
+function mapNotificationToDto(record: NotificationWithRelations): NotificationDto {
   return {
     id: record.id,
     recipientId: record.recipientId,
@@ -24,6 +41,12 @@ function mapNotificationToDto(record: NotificationWithActor): NotificationDto {
           id: record.actor.id,
           name: record.actor.name,
           avatarUrl: record.actor.avatarUrl,
+        }
+      : null,
+    post: record.post
+      ? {
+          id: record.post.id,
+          title: record.post.title,
         }
       : null,
     type: record.type,
@@ -56,39 +79,42 @@ function mapTokenToDto(record: NotificationToken): NotificationTokenDto {
 export class PrismaNotificationRepository implements NotificationRepository {
   async listForUser(
     userId: string,
+    page = 1,
     limit = 30
   ): Promise<NotificationListResult> {
-    const safeLimit = Math.min(Math.max(limit, 1), 100);
-    const [records, unreadCount] = await Promise.all([
+    const safePage = Math.max(Math.trunc(page), 1);
+    const safeLimit = Math.min(Math.max(Math.trunc(limit), 1), 100);
+    const skip = (safePage - 1) * safeLimit;
+    const baseWhere = {
+      recipientId: userId,
+      deletedAt: null,
+    };
+
+    const [records, unreadCount, total] = await Promise.all([
       prisma.notification.findMany({
-        where: {
-          recipientId: userId,
-          deletedAt: null,
-        },
-        include: {
-          actor: {
-            select: {
-              id: true,
-              name: true,
-              avatarUrl: true,
-            },
-          },
-        },
+        where: baseWhere,
+        include: NOTIFICATION_INCLUDE,
         orderBy: { createdAt: "desc" },
+        skip,
         take: safeLimit,
       }),
       prisma.notification.count({
         where: {
-          recipientId: userId,
+          ...baseWhere,
           isRead: false,
-          deletedAt: null,
         },
+      }),
+      prisma.notification.count({
+        where: baseWhere,
       }),
     ]);
 
     return {
       items: records.map(mapNotificationToDto),
       unreadCount,
+      total,
+      page: safePage,
+      limit: safeLimit,
     };
   }
 
@@ -104,15 +130,7 @@ export class PrismaNotificationRepository implements NotificationRepository {
         postId: input.postId ?? null,
         commentId: input.commentId ?? null,
       },
-      include: {
-        actor: {
-          select: {
-            id: true,
-            name: true,
-            avatarUrl: true,
-          },
-        },
-      },
+      include: NOTIFICATION_INCLUDE,
     });
     return mapNotificationToDto(record);
   }
@@ -135,15 +153,7 @@ export class PrismaNotificationRepository implements NotificationRepository {
         isRead: true,
         readAt: existing.readAt ?? new Date(),
       },
-      include: {
-        actor: {
-          select: {
-            id: true,
-            name: true,
-            avatarUrl: true,
-          },
-        },
-      },
+      include: NOTIFICATION_INCLUDE,
     });
     return mapNotificationToDto(updated);
   }

@@ -11,7 +11,9 @@ import {
   Trash2,
 } from "lucide-react";
 import { ROUTES } from "@/core/constants/routes";
+import { NOTIFICATION_MESSAGE_KEYS } from "@/core/constants/translator-keys";
 import { useTranslator } from "@/core/translator";
+import type { TranslationValues } from "@/core/translator/translator";
 import type { NotificationEntity } from "@/client/domain/notification/entity/notification_entity";
 import { useUserNotifications } from "./hooks/useUserNotifications";
 
@@ -20,17 +22,54 @@ function formatShortToken(token: string): string {
   return `${token.slice(0, 10)}...${token.slice(-6)}`;
 }
 
+function resolveNotificationContent(
+  item: NotificationEntity,
+  t: (key: string, values?: TranslationValues) => string
+): { title: string; body: string } {
+  const actor =
+    item.actor?.name ?? t(NOTIFICATION_MESSAGE_KEYS.DEFAULT_ACTOR_NAME);
+  const topic =
+    item.post?.title ?? t(NOTIFICATION_MESSAGE_KEYS.UNTITLED_TOPIC);
+
+  if (item.title === NOTIFICATION_MESSAGE_KEYS.FORUM_REPLY_TITLE) {
+    return {
+      title: t(NOTIFICATION_MESSAGE_KEYS.FORUM_REPLY_TITLE, { actor }),
+      body: t(NOTIFICATION_MESSAGE_KEYS.FORUM_REPLY_BODY, {
+        preview: item.body,
+        topic,
+      }),
+    };
+  }
+
+  if (item.title === NOTIFICATION_MESSAGE_KEYS.FORUM_COMMENT_TITLE) {
+    return {
+      title: t(NOTIFICATION_MESSAGE_KEYS.FORUM_COMMENT_TITLE, { actor }),
+      body: t(NOTIFICATION_MESSAGE_KEYS.FORUM_COMMENT_BODY, {
+        preview: item.body,
+        topic,
+      }),
+    };
+  }
+
+  return { title: item.title, body: item.body };
+}
+
 export function UserNotificationMenu(): React.ReactElement {
   const router = useRouter();
   const { locale, t } = useTranslator();
+  const dateLocale =
+    locale === "en" ? "en-US" : locale === "zh" ? "zh-CN" : "id-ID";
   const {
     notifications,
     unreadCount,
+    hasMore,
     tokens,
+    isLoadingMore,
     isRegisteringToken,
     fcmConfigured,
     statusMessage,
     errorMessage,
+    loadMore,
     markAsRead,
     markAllAsRead,
     enableBrowserPush,
@@ -179,42 +218,63 @@ export function UserNotificationMenu(): React.ReactElement {
             )}
           </div>
 
+          {errorMessage && (
+            <p className="mt-2.5 rounded-lg border border-danger/40 bg-danger/10 px-3 py-2 text-xs text-danger-light">
+              {errorMessage}
+            </p>
+          )}
+
           <div className="mt-3 flex max-h-80 flex-col gap-2 overflow-y-auto pr-1">
             {notifications.length === 0 ? (
               <p className="py-6 text-center text-xs text-subtle">
                 {t("notif.empty")}
               </p>
             ) : (
-              notifications.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => void handleOpenNotification(item)}
-                  className={`flex flex-col gap-1 rounded-xl border p-3 text-left transition-colors cursor-pointer ${
-                    item.isRead
-                      ? "border-border-subtle bg-surface-muted/60 text-muted hover:border-border-base"
-                      : "border-primary/40 bg-primary/10 text-fg hover:border-primary"
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-display text-xs font-bold text-fg line-clamp-1">
-                      {item.title}
+              notifications.map((item) => {
+                const content = resolveNotificationContent(item, t);
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => void handleOpenNotification(item)}
+                    className={`flex flex-col gap-1 rounded-xl border p-3 text-left transition-colors cursor-pointer ${
+                      item.isRead
+                        ? "border-border-subtle bg-surface-muted/60 text-muted hover:border-border-base"
+                        : "border-primary/40 bg-primary/10 text-fg hover:border-primary"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-display text-xs font-bold text-fg line-clamp-1">
+                        {content.title}
+                      </span>
+                      {!item.isRead && (
+                        <span className="h-2 w-2 shrink-0 rounded-full bg-primary" />
+                      )}
+                    </div>
+                    <p className="text-xs text-muted line-clamp-2">
+                      {content.body}
+                    </p>
+                    <span className="text-[10px] text-subtle">
+                      {new Date(item.createdAt).toLocaleString(dateLocale, {
+                        day: "numeric",
+                        month: "short",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
                     </span>
-                    {!item.isRead && (
-                      <span className="h-2 w-2 shrink-0 rounded-full bg-primary" />
-                    )}
-                  </div>
-                  <p className="text-xs text-muted line-clamp-2">{item.body}</p>
-                  <span className="text-[10px] text-subtle">
-                    {new Date(item.createdAt).toLocaleString("id-ID", {
-                      day: "numeric",
-                      month: "short",
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}
-                  </span>
-                </button>
-              ))
+                  </button>
+                );
+              })
+            )}
+            {hasMore && (
+              <button
+                type="button"
+                disabled={isLoadingMore}
+                onClick={() => void loadMore()}
+                className="mt-1 rounded-xl border border-border-subtle bg-surface-muted/60 px-3 py-2 text-xs font-semibold text-primary-light hover:border-primary hover:text-fg disabled:opacity-50 cursor-pointer"
+              >
+                {isLoadingMore ? t("notif.loadingMore") : t("notif.loadMore")}
+              </button>
             )}
           </div>
         </div>

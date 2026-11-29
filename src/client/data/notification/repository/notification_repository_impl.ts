@@ -16,8 +16,11 @@ export class NotificationRepositoryImpl implements NotificationRepository {
     )
   ) {}
 
-  public async getNotifications(limit?: number): Promise<NotificationFeedEntity> {
-    return this.remoteDataSource.getNotifications(limit);
+  public async getNotifications(
+    page?: number,
+    limit?: number
+  ): Promise<NotificationFeedEntity> {
+    return this.remoteDataSource.getNotifications(page, limit);
   }
 
   public async markAsRead(id: string): Promise<NotificationEntity> {

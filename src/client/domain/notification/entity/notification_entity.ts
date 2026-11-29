@@ -6,11 +6,17 @@ export interface NotificationActorEntity {
   readonly avatarUrl: string | null;
 }
 
+export interface NotificationPostEntity {
+  readonly id: string;
+  readonly title: string;
+}
+
 export interface NotificationEntity {
   readonly id: string;
   readonly recipientId: string;
   readonly actorId: string | null;
   readonly actor: NotificationActorEntity | null;
+  readonly post?: NotificationPostEntity | null;
   readonly type: NotificationTypeValue;
   readonly title: string;
   readonly body: string;
@@ -26,6 +32,9 @@ export interface NotificationEntity {
 export interface NotificationFeedEntity {
   readonly items: readonly NotificationEntity[];
   readonly unreadCount: number;
+  readonly total: number;
+  readonly page: number;
+  readonly limit: number;
 }
 
 export interface NotificationTokenEntity {
@@ -33,6 +42,7 @@ export interface NotificationTokenEntity {
   readonly userId: string;
   readonly token: string;
   readonly platform: string;
+  /** Human-readable browser/device name shown so users can identify and revoke specific push tokens. */
   readonly deviceLabel: string | null;
   readonly isActive: boolean;
   readonly lastUsedAt: string;
@@ -43,5 +53,6 @@ export interface NotificationTokenEntity {
 export interface RegisterNotificationTokenParams {
   readonly token: string;
   readonly platform?: string;
+  /** Human-readable browser/device name (e.g. "Google Chrome") for token management UI. */
   readonly deviceLabel?: string | null;
 }

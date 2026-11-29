@@ -6,11 +6,17 @@ export interface NotificationActorDto {
   readonly avatarUrl: string | null;
 }
 
+export interface NotificationPostDto {
+  readonly id: string;
+  readonly title: string;
+}
+
 export interface NotificationDto {
   readonly id: string;
   readonly recipientId: string;
   readonly actorId: string | null;
   readonly actor: NotificationActorDto | null;
+  readonly post?: NotificationPostDto | null;
   readonly type: NotificationTypeValue;
   readonly title: string;
   readonly body: string;
@@ -26,6 +32,9 @@ export interface NotificationDto {
 export interface NotificationListResult {
   readonly items: readonly NotificationDto[];
   readonly unreadCount: number;
+  readonly total: number;
+  readonly page: number;
+  readonly limit: number;
 }
 
 export interface NotificationTokenDto {
@@ -46,6 +55,8 @@ export interface CreateNotificationInput {
   readonly type: NotificationTypeValue;
   readonly title: string;
   readonly body: string;
+  readonly pushTitle?: string;
+  readonly pushBody?: string;
   readonly targetUrl?: string | null;
   readonly postId?: string | null;
   readonly commentId?: string | null;
@@ -59,7 +70,11 @@ export interface UpsertNotificationTokenInput {
 }
 
 export interface NotificationRepository {
-  listForUser(userId: string, limit?: number): Promise<NotificationListResult>;
+  listForUser(
+    userId: string,
+    page?: number,
+    limit?: number
+  ): Promise<NotificationListResult>;
   create(input: CreateNotificationInput): Promise<NotificationDto>;
   markAsRead(id: string, userId: string): Promise<NotificationDto | null>;
   markAllAsRead(userId: string): Promise<number>;

@@ -16,8 +16,11 @@ export class NotificationUseCase {
     )
   ) {}
 
-  public async getNotifications(limit?: number): Promise<NotificationFeedEntity> {
-    return this.notificationRepository.getNotifications(limit);
+  public async getNotifications(
+    page?: number,
+    limit?: number
+  ): Promise<NotificationFeedEntity> {
+    return this.notificationRepository.getNotifications(page, limit);
   }
 
   public async markAsRead(id: string): Promise<NotificationEntity> {

@@ -14,16 +14,22 @@ import type {
   NotificationTokenEntity,
 } from "@/client/domain/notification/entity/notification_entity";
 
+const NOTIFICATIONS_PAGE_SIZE = 25;
+
 export interface UseUserNotificationsResult {
   readonly notifications: readonly NotificationEntity[];
   readonly unreadCount: number;
+  readonly total: number;
+  readonly hasMore: boolean;
   readonly tokens: readonly NotificationTokenEntity[];
   readonly isLoading: boolean;
+  readonly isLoadingMore: boolean;
   readonly isRegisteringToken: boolean;
   readonly fcmConfigured: boolean;
   readonly statusMessage: string | null;
   readonly errorMessage: string | null;
   readonly refresh: () => Promise<void>;
+  readonly loadMore: () => Promise<void>;
   readonly markAsRead: (id: string) => Promise<void>;
   readonly markAllAsRead: () => Promise<void>;
   readonly enableBrowserPush: () => Promise<void>;
@@ -48,13 +54,16 @@ export function useUserNotifications(): UseUserNotificationsResult {
     readonly NotificationEntity[]
   >([]);
   const [unreadCount, setUnreadCount] = useState<number>(0);
+  const [total, setTotal] = useState<number>(0);
   const [tokens, setTokens] = useState<readonly NotificationTokenEntity[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isLoadingMore, setIsLoadingMore] = useState<boolean>(false);
   const [isRegisteringToken, setIsRegisteringToken] =
     useState<boolean>(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const hasInitializedRef = useRef<boolean>(false);
+  const pageRef = useRef<number>(1);
   const knownIdsRef = useRef<Set<string>>(new Set());
   const fcmConfigured = isFcmClientConfigured();
 
@@ -63,7 +72,7 @@ export function useUserNotifications(): UseUserNotificationsResult {
     try {
       const useCase = getService(NOTIFICATION_USECASE_TOKEN);
       const [feed, tokenList] = await Promise.all([
-        useCase.getNotifications(25),
+        useCase.getNotifications(1, NOTIFICATIONS_PAGE_SIZE),
         useCase.listTokens(),
       ]);
 
@@ -82,8 +91,16 @@ export function useUserNotifications(): UseUserNotificationsResult {
         audioEngine.playNotificationPing();
       }
 
-      setNotifications(feed.items);
+      setNotifications((prev) => {
+        if (pageRef.current <= 1 || prev.length === 0) {
+          return feed.items;
+        }
+        const firstPageIds = new Set(feed.items.map((item) => item.id));
+        const olderItems = prev.filter((item) => !firstPageIds.has(item.id));
+        return [...feed.items, ...olderItems];
+      });
       setUnreadCount(feed.unreadCount);
+      setTotal(feed.total);
       setTokens(tokenList);
     } catch {
       // Silent fallback if user is not authenticated yet
@@ -91,6 +108,43 @@ export function useUserNotifications(): UseUserNotificationsResult {
       setIsLoading(false);
     }
   }, []);
+
+  const loadMore = useCallback(async (): Promise<void> => {
+    if (isLoadingMore || notifications.length >= total) {
+      return;
+    }
+    setIsLoadingMore(true);
+    setErrorMessage(null);
+    try {
+      const nextPage = pageRef.current + 1;
+      const useCase = getService(NOTIFICATION_USECASE_TOKEN);
+      const feed = await useCase.getNotifications(
+        nextPage,
+        NOTIFICATIONS_PAGE_SIZE
+      );
+      for (const item of feed.items) {
+        knownIdsRef.current.add(item.id);
+      }
+      pageRef.current = feed.page;
+      setNotifications((prev) => {
+        const existingIds = new Set(prev.map((item) => item.id));
+        const nextItems = feed.items.filter(
+          (item) => !existingIds.has(item.id)
+        );
+        return [...prev, ...nextItems];
+      });
+      setUnreadCount(feed.unreadCount);
+      setTotal(feed.total);
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : "Gagal memuat notifikasi lainnya."
+      );
+    } finally {
+      setIsLoadingMore(false);
+    }
+  }, [isLoadingMore, notifications.length, total]);
 
   useEffect(() => {
     void refresh();
@@ -207,13 +261,17 @@ export function useUserNotifications(): UseUserNotificationsResult {
   return {
     notifications,
     unreadCount,
+    total,
+    hasMore: notifications.length < total,
     tokens,
     isLoading,
+    isLoadingMore,
     isRegisteringToken,
     fcmConfigured,
     statusMessage,
     errorMessage,
     refresh,
+    loadMore,
     markAsRead,
     markAllAsRead,
     enableBrowserPush,

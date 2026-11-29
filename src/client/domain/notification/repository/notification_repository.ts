@@ -6,7 +6,7 @@ import type {
 } from "../entity/notification_entity";
 
 export interface NotificationRepository {
-  getNotifications(limit?: number): Promise<NotificationFeedEntity>;
+  getNotifications(page?: number, limit?: number): Promise<NotificationFeedEntity>;
   markAsRead(id: string): Promise<NotificationEntity>;
   markAllAsRead(): Promise<number>;
   listTokens(): Promise<NotificationTokenEntity[]>;
