@@ -23,6 +23,10 @@ import type { SolanaTokenRepository } from "@/client/domain/solana-token/reposit
 import type { SolanaTokenUseCase } from "@/client/domain/solana-token/usecase/solana_token_usecase";
 import type { AuctionRepository } from "@/client/domain/auction/repository/auction_repository";
 import type { AuctionUseCase } from "@/client/domain/auction/usecase/auction_usecase";
+import type { ForumRepository } from "@/client/domain/forum/repository/forum_repository";
+import type { ForumUseCase } from "@/client/domain/forum/usecase/forum_usecase";
+import type { NotificationRepository } from "@/client/domain/notification/repository/notification_repository";
+import type { NotificationUseCase } from "@/client/domain/notification/usecase/notification_usecase";
 
 export const CARD_REPOSITORY_TOKEN = new InjectionToken<CardRepository>(
   "CARD_REPOSITORY_TOKEN"
@@ -59,6 +63,11 @@ export const SOLANA_TOKEN_REPOSITORY_TOKEN =
   new InjectionToken<SolanaTokenRepository>("SOLANA_TOKEN_REPOSITORY_TOKEN");
 export const AUCTION_REPOSITORY_TOKEN =
   new InjectionToken<AuctionRepository>("AUCTION_REPOSITORY_TOKEN");
+export const FORUM_REPOSITORY_TOKEN = new InjectionToken<ForumRepository>(
+  "FORUM_REPOSITORY_TOKEN"
+);
+export const NOTIFICATION_REPOSITORY_TOKEN =
+  new InjectionToken<NotificationRepository>("NOTIFICATION_REPOSITORY_TOKEN");
 
 export const CARD_USECASE_TOKEN = new InjectionToken<CardUseCase>(
   "CARD_USECASE_TOKEN"
@@ -95,4 +104,8 @@ export const SOLANA_TOKEN_USECASE_TOKEN =
   new InjectionToken<SolanaTokenUseCase>("SOLANA_TOKEN_USECASE_TOKEN");
 export const AUCTION_USECASE_TOKEN =
   new InjectionToken<AuctionUseCase>("AUCTION_USECASE_TOKEN");
-
+export const FORUM_USECASE_TOKEN = new InjectionToken<ForumUseCase>(
+  "FORUM_USECASE_TOKEN"
+);
+export const NOTIFICATION_USECASE_TOKEN =
+  new InjectionToken<NotificationUseCase>("NOTIFICATION_USECASE_TOKEN");

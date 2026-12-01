@@ -100,6 +100,12 @@ enum CardTokenStandard {
   MPL_CORE
 }
 
+enum NotificationType {
+  FORUM_COMMENT
+  FORUM_REPLY
+  SYSTEM
+}
+
 model User {
   id           String               @id @default(cuid())
   walletAddress String?             @unique
@@ -130,9 +136,17 @@ model User {
   storyAssets          StoryMediaAsset[]
   storyCampaignEdits   StoryCampaignContent[]
   createdCards         Card[]                 @relation("UserCreatedCards")
+<<<<<<< Updated upstream
   auctionsCreated      AuctionListing[]       @relation("AuctionSeller")
   auctionsWon          AuctionListing[]       @relation("AuctionHighestBidder")
   auctionBids          AuctionBid[]
+=======
+  forumPosts           ForumPost[]
+  forumComments        ForumComment[]
+  notificationsReceived Notification[]        @relation("NotificationRecipient")
+  notificationsActed   Notification[]         @relation("NotificationActor")
+  notificationTokens   NotificationToken[]
+>>>>>>> Stashed changes
 
   @@map("users")
 }
@@ -755,6 +769,7 @@ model TeamMember {
   @@map("team_members")
 }
 
+<<<<<<< Updated upstream
 enum AuctionStatus {
   ACTIVE
   SETTLED
@@ -839,4 +854,84 @@ model AuctionBid {
 }
 
 
+=======
+model ForumPost {
+  id            String         @id @default(cuid())
+  authorId      String
+  author        User           @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  title         String
+  content       String         @db.Text
+  category      String         @default("GENERAL")
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  deletedAt     DateTime?
+  comments      ForumComment[]
+  notifications Notification[]
+
+  @@index([category, deletedAt, createdAt])
+  @@index([authorId, createdAt])
+  @@map("forum_posts")
+}
+
+model ForumComment {
+  id            String         @id @default(cuid())
+  postId        String
+  post          ForumPost      @relation(fields: [postId], references: [id], onDelete: Cascade)
+  authorId      String
+  author        User           @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  parentId      String?
+  parent        ForumComment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies       ForumComment[] @relation("CommentReplies")
+  content       String         @db.Text
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  deletedAt     DateTime?
+  notifications Notification[]
+
+  @@index([postId, deletedAt, createdAt])
+  @@index([parentId])
+  @@map("forum_comments")
+}
+
+model Notification {
+  id          String           @id @default(cuid())
+  recipientId String
+  recipient   User             @relation("NotificationRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  actorId     String?
+  actor       User?            @relation("NotificationActor", fields: [actorId], references: [id], onDelete: SetNull)
+  type        NotificationType
+  title       String
+  body        String           @db.Text
+  targetUrl   String?
+  postId      String?
+  post        ForumPost?       @relation(fields: [postId], references: [id], onDelete: Cascade)
+  commentId   String?
+  comment     ForumComment?    @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  isRead      Boolean          @default(false)
+  readAt      DateTime?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  deletedAt   DateTime?
+
+  @@index([recipientId, isRead, deletedAt, createdAt])
+  @@map("notifications")
+}
+
+model NotificationToken {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token       String   @unique
+  platform    String   @default("WEB")
+  deviceLabel String?
+  isActive    Boolean  @default(true)
+  lastUsedAt  DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId, isActive])
+  @@map("notification_tokens")
+}
+
+>>>>>>> Stashed changes
 
