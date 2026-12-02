@@ -191,6 +191,11 @@ class NusantaraAudioEngine {
       setTimeout(() => this.playTone(freq, 380, "sawtooth", 0.13), idx * 160);
     });
   }
+
+  public playNotificationPing(): void {
+    this.playTone(659.25, 140, "sine", 0.11);
+    setTimeout(() => this.playTone(880.0, 200, "sine", 0.12), 100);
+  }
 }
 
 export const audioEngine = new NusantaraAudioEngine();

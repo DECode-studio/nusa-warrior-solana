@@ -23,6 +23,7 @@ import { useTranslator } from "@/core/translator";
 import { gamelanAudio } from "@/core/utils/audio-synth";
 import { USER_LAYOUT_SEMANTIC_IDS } from "./constants/SemanticIdConstant";
 import { USER_LAYOUT_TEXT_CONSTANT } from "./constants/TextConstant";
+import { UserNotificationMenu } from "./UserNotificationMenu";
 
 export interface UserHeaderProps {
   readonly onOpenMobileDrawer: () => void;
@@ -186,6 +187,9 @@ export function UserHeader({
                 }`}
               />
             </button>
+
+            {/* Notifications & FCM Token Controls */}
+            <UserNotificationMenu />
 
             {/* User Avatar with Dropdown Menu */}
             <div className="relative" ref={menuRef}>

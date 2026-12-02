@@ -7,6 +7,7 @@ import {
   GraduationCap,
   Layers,
   LayoutDashboard,
+  MessageSquare,
   ShoppingBag,
   ReceiptText,
   Swords,
@@ -39,6 +40,8 @@ export function UserNavIcon({
       return <Gavel className={className} />;
     case "ReceiptText":
       return <ReceiptText className={className} />;
+    case "MessageSquare":
+      return <MessageSquare className={className} />;
     case "Sparkles":
       return <Sparkles className={className} />;
     default:
