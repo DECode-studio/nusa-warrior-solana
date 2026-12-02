@@ -136,17 +136,14 @@ model User {
   storyAssets          StoryMediaAsset[]
   storyCampaignEdits   StoryCampaignContent[]
   createdCards         Card[]                 @relation("UserCreatedCards")
-<<<<<<< Updated upstream
   auctionsCreated      AuctionListing[]       @relation("AuctionSeller")
   auctionsWon          AuctionListing[]       @relation("AuctionHighestBidder")
   auctionBids          AuctionBid[]
-=======
   forumPosts           ForumPost[]
   forumComments        ForumComment[]
   notificationsReceived Notification[]        @relation("NotificationRecipient")
   notificationsActed   Notification[]         @relation("NotificationActor")
   notificationTokens   NotificationToken[]
->>>>>>> Stashed changes
 
   @@map("users")
 }
@@ -769,7 +766,6 @@ model TeamMember {
   @@map("team_members")
 }
 
-<<<<<<< Updated upstream
 enum AuctionStatus {
   ACTIVE
   SETTLED
@@ -853,14 +849,13 @@ model AuctionBid {
   @@map("auction_bids")
 }
 
-
-=======
 model ForumPost {
   id            String         @id @default(cuid())
   authorId      String
   author        User           @relation(fields: [authorId], references: [id], onDelete: Cascade)
   title         String
   content       String         @db.Text
+  imageBase64   String?        @db.Text
   category      String         @default("GENERAL")
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
@@ -932,6 +927,3 @@ model NotificationToken {
   @@index([userId, isActive])
   @@map("notification_tokens")
 }
-
->>>>>>> Stashed changes
-
