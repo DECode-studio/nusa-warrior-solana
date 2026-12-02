@@ -54,6 +54,21 @@ function getFirebaseMessaging(): Messaging | null {
   return getMessaging(app);
 }
 
+function normalizeWebpushLink(targetUrl?: string | null): string | undefined {
+  const trimmed = targetUrl?.trim();
+  if (!trimmed) return undefined;
+  if (
+    trimmed.startsWith("http://") ||
+    trimmed.startsWith("https://") ||
+    trimmed.startsWith("/id/") ||
+    trimmed.startsWith("/en/") ||
+    trimmed.startsWith("/zh/")
+  ) {
+    return trimmed;
+  }
+  return `/id${trimmed.startsWith("/") ? trimmed : `/${trimmed}`}`;
+}
+
 export class FcmNotificationService {
   public isConfigured(): boolean {
     return Boolean(
@@ -90,10 +105,10 @@ export class FcmNotificationService {
           ...(payload.data ?? {}),
           ...(payload.targetUrl ? { targetUrl: payload.targetUrl } : {}),
         },
-        webpush: payload.targetUrl
+        webpush: normalizeWebpushLink(payload.targetUrl)
           ? {
               fcmOptions: {
-                link: payload.targetUrl,
+                link: normalizeWebpushLink(payload.targetUrl) as string,
               },
             }
           : undefined,

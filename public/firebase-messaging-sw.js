@@ -26,13 +26,27 @@ importScripts("https://www.gstatic.com/firebasejs/11.6.1/firebase-messaging-comp
 
   const messaging = firebase.messaging();
 
+  function normalizeTargetUrl(rawUrl) {
+    const target = typeof rawUrl === "string" && rawUrl.trim() ? rawUrl.trim() : "/id/user/forum";
+    if (
+      target.startsWith("http://") ||
+      target.startsWith("https://") ||
+      target.startsWith("/id/") ||
+      target.startsWith("/en/") ||
+      target.startsWith("/zh/")
+    ) {
+      return target;
+    }
+    return `/id${target.startsWith("/") ? target : `/${target}`}`;
+  }
+
   messaging.onBackgroundMessage((payload) => {
     const title = payload.notification?.title || "Nusa Warrior Forum";
     const options = {
       body: payload.notification?.body || "Ada aktivitas baru di forum.",
       icon: "/favicon.ico",
       data: {
-        targetUrl: payload.data?.targetUrl || "/id/user/forum",
+        targetUrl: normalizeTargetUrl(payload.data?.targetUrl),
       },
     };
     self.registration.showNotification(title, options);
@@ -40,7 +54,7 @@ importScripts("https://www.gstatic.com/firebasejs/11.6.1/firebase-messaging-comp
 
   self.addEventListener("notificationclick", (event) => {
     event.notification.close();
-    const targetUrl = event.notification?.data?.targetUrl || "/id/user/forum";
+    const targetUrl = normalizeTargetUrl(event.notification?.data?.targetUrl);
     event.waitUntil(
       clients.matchAll({ type: "window", includeUncontrolled: true }).then((windowClients) => {
         for (const client of windowClients) {

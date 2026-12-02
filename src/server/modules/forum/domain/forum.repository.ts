@@ -79,6 +79,7 @@ export interface ForumRepository {
   createPost(input: CreateForumPostInput): Promise<ForumPostSummaryDto>;
   softDeletePost(postId: string): Promise<boolean>;
   findCommentById(commentId: string): Promise<ForumCommentRecordInfo | null>;
+  listCommentAuthorIdsByPostId(postId: string): Promise<readonly string[]>;
   createComment(input: CreateForumCommentInput): Promise<ForumCommentDto>;
   softDeleteComment(commentId: string): Promise<boolean>;
 }

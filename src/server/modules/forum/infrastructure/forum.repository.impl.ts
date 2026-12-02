@@ -242,6 +242,15 @@ export class PrismaForumRepository implements ForumRepository {
     return record ?? null;
   }
 
+  async listCommentAuthorIdsByPostId(postId: string): Promise<readonly string[]> {
+    const records = await prisma.forumComment.findMany({
+      where: { postId, deletedAt: null },
+      select: { authorId: true },
+      distinct: ["authorId"],
+    });
+    return records.map((item) => item.authorId);
+  }
+
   async createComment(input: CreateForumCommentInput): Promise<ForumCommentDto> {
     const record = await prisma.forumComment.create({
       data: {

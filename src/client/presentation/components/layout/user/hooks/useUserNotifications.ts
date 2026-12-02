@@ -152,6 +152,11 @@ export function useUserNotifications(): UseUserNotificationsResult {
       void refresh();
     }, 30_000);
 
+    const handleRefreshEvent = (): void => {
+      void refresh();
+    };
+    window.addEventListener("nusa:notifications:refresh", handleRefreshEvent);
+
     let unsubscribeFcm: () => void = () => {};
     void subscribeForegroundFcmMessages(() => {
       void refresh();
@@ -161,6 +166,7 @@ export function useUserNotifications(): UseUserNotificationsResult {
 
     return () => {
       window.clearInterval(intervalId);
+      window.removeEventListener("nusa:notifications:refresh", handleRefreshEvent);
       unsubscribeFcm();
     };
   }, [refresh]);

@@ -146,6 +146,9 @@ export class ForumUseCase {
       parentCommentAuthorId = parentComment.authorId;
     }
 
+    const previousCommentAuthorIds =
+      await this.repo.listCommentAuthorIdsByPostId(postId);
+
     const comment = await this.repo.createComment({
       postId,
       authorId: session.userId,
@@ -157,33 +160,40 @@ export class ForumUseCase {
     const preview = truncatePreview(content);
     const topicTitle = truncatePreview(post.title, 48);
 
-    if (parentId && parentCommentAuthorId && parentCommentAuthorId !== session.userId) {
-      await notificationUseCase.notifyUser({
-        recipientId: parentCommentAuthorId,
-        actorId: session.userId,
-        type: "FORUM_REPLY",
-        title: NOTIFICATION_MESSAGE_KEYS.FORUM_REPLY_TITLE,
-        body: preview,
-        pushTitle: `${session.name} membalas komentarmu`,
-        pushBody: `"${preview}" di topik "${topicTitle}"`,
-        targetUrl,
-        postId,
-        commentId: comment.id,
-      });
-    } else if (!parentId && post.authorId !== session.userId) {
-      await notificationUseCase.notifyUser({
-        recipientId: post.authorId,
-        actorId: session.userId,
-        type: "FORUM_COMMENT",
-        title: NOTIFICATION_MESSAGE_KEYS.FORUM_COMMENT_TITLE,
-        body: preview,
-        pushTitle: `${session.name} mengomentari topikmu`,
-        pushBody: `"${preview}" di topik "${topicTitle}"`,
-        targetUrl,
-        postId,
-        commentId: comment.id,
-      });
-    }
+    // Broadcast to all other thread participants (post author + previous commentators), excluding the actor.
+    const recipientIds = Array.from(
+      new Set([post.authorId, ...previousCommentAuthorIds])
+    ).filter((recipientId) => recipientId !== session.userId);
+    const isReply = Boolean(parentId);
+    const notificationType = isReply ? "FORUM_REPLY" : "FORUM_COMMENT";
+    const notificationTitle = isReply
+      ? NOTIFICATION_MESSAGE_KEYS.FORUM_REPLY_TITLE
+      : NOTIFICATION_MESSAGE_KEYS.FORUM_COMMENT_TITLE;
+
+    await Promise.all(
+      recipientIds.map((recipientId) => {
+        const pushTitle = isReply
+          ? recipientId === parentCommentAuthorId
+            ? `${session.name} membalas komentarmu`
+            : `${session.name} membalas komentar di diskusi`
+          : recipientId === post.authorId
+            ? `${session.name} mengomentari topikmu`
+            : `${session.name} berkomentar di diskusi`;
+
+        return notificationUseCase.notifyUser({
+          recipientId,
+          actorId: session.userId,
+          type: notificationType,
+          title: notificationTitle,
+          body: preview,
+          pushTitle,
+          pushBody: `"${preview}" di topik "${topicTitle}"`,
+          targetUrl,
+          postId,
+          commentId: comment.id,
+        });
+      })
+    );
 
     return comment;
   }

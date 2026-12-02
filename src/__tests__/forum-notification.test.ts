@@ -68,6 +68,7 @@ describe("ForumUseCase & NotificationUseCase (FCM)", () => {
       createPost: vi.fn(),
       softDeletePost: vi.fn(),
       findCommentById: vi.fn(),
+      listCommentAuthorIdsByPostId: vi.fn().mockResolvedValue([]),
       createComment: vi.fn().mockResolvedValue({
         id: "comment-1",
         postId: "post-1",
@@ -99,7 +100,7 @@ describe("ForumUseCase & NotificationUseCase (FCM)", () => {
     );
   });
 
-  it("does not notify when user comments on their own post", async () => {
+  it("does not notify thread author when author comments on their own post with no other participants", async () => {
     const notifySpy = vi.spyOn(notificationUseCase, "notifyUser");
 
     const fakeRepo: ForumRepository = {
@@ -120,6 +121,7 @@ describe("ForumUseCase & NotificationUseCase (FCM)", () => {
       createPost: vi.fn(),
       softDeletePost: vi.fn(),
       findCommentById: vi.fn(),
+      listCommentAuthorIdsByPostId: vi.fn().mockResolvedValue([]),
       createComment: vi.fn().mockResolvedValue({
         id: "comment-2",
         postId: "post-1",
@@ -140,6 +142,163 @@ describe("ForumUseCase & NotificationUseCase (FCM)", () => {
     });
 
     expect(notifySpy).not.toHaveBeenCalled();
+  });
+
+  it("notifies other participants when thread author comments on their own post, excluding author", async () => {
+    const notifySpy = vi
+      .spyOn(notificationUseCase, "notifyUser")
+      .mockResolvedValue({
+        id: "notif-author-comment",
+        recipientId: "user-commenter",
+        actorId: "user-author",
+        actor: { id: "user-author", name: "Gajah Mada", avatarUrl: null },
+        type: "FORUM_COMMENT",
+        title: "notif.forum.comment.title",
+        body: "Update diskusi",
+        targetUrl: "/user/forum?postId=post-1&commentId=comment-2b",
+        postId: "post-1",
+        commentId: "comment-2b",
+        isRead: false,
+        readAt: null,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      });
+
+    const fakeRepo: ForumRepository = {
+      listPosts: vi.fn(),
+      findPostById: vi.fn(),
+      findPostSummaryById: vi.fn().mockResolvedValue({
+        id: "post-1",
+        authorId: "user-author",
+        title: "Strategi Majapahit",
+        content: "Isi topik",
+        imageBase64: null,
+        category: "STRATEGY",
+        commentCount: 2,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        author: { id: "user-author", name: "Gajah Mada", avatarUrl: null, role: "PLAYER" },
+      }),
+      createPost: vi.fn(),
+      softDeletePost: vi.fn(),
+      findCommentById: vi.fn(),
+      listCommentAuthorIdsByPostId: vi
+        .fn()
+        .mockResolvedValue(["user-commenter", "user-third"]),
+      createComment: vi.fn().mockResolvedValue({
+        id: "comment-2b",
+        postId: "post-1",
+        authorId: "user-author",
+        parentId: null,
+        content: "Update diskusi",
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        author: { id: "user-author", name: "Gajah Mada", avatarUrl: null, role: "PLAYER" },
+        replies: [],
+      }),
+      softDeleteComment: vi.fn(),
+    };
+
+    const useCase = new ForumUseCase(fakeRepo);
+    await useCase.createComment("post-1", authorSession, {
+      content: "Update diskusi",
+    });
+
+    expect(notifySpy).toHaveBeenCalledTimes(2);
+    const notifiedRecipients = notifySpy.mock.calls.map(
+      (call) => call[0].recipientId
+    );
+    expect(new Set(notifiedRecipients)).toEqual(
+      new Set(["user-commenter", "user-third"])
+    );
+    expect(notifiedRecipients).not.toContain("user-author");
+  });
+
+  it("broadcasts FORUM_REPLY to other thread participants while excluding self-reply actor", async () => {
+    const notifySpy = vi
+      .spyOn(notificationUseCase, "notifyUser")
+      .mockResolvedValue({
+        id: "notif-reply",
+        recipientId: "user-author",
+        actorId: "user-commenter",
+        actor: { id: "user-commenter", name: "Hayam Wuruk", avatarUrl: null },
+        type: "FORUM_REPLY",
+        title: "notif.forum.reply.title",
+        body: "Balasan ke diri sendiri",
+        targetUrl: "/user/forum?postId=post-1&commentId=comment-3",
+        postId: "post-1",
+        commentId: "comment-3",
+        isRead: false,
+        readAt: null,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      });
+
+    const fakeRepo: ForumRepository = {
+      listPosts: vi.fn(),
+      findPostById: vi.fn(),
+      findPostSummaryById: vi.fn().mockResolvedValue({
+        id: "post-1",
+        authorId: "user-author",
+        title: "Strategi Majapahit",
+        content: "Isi topik",
+        imageBase64: null,
+        category: "STRATEGY",
+        commentCount: 2,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        author: { id: "user-author", name: "Gajah Mada", avatarUrl: null, role: "PLAYER" },
+      }),
+      createPost: vi.fn(),
+      softDeletePost: vi.fn(),
+      findCommentById: vi.fn().mockResolvedValue({
+        id: "comment-1",
+        postId: "post-1",
+        authorId: "user-commenter",
+        parentId: null,
+      }),
+      listCommentAuthorIdsByPostId: vi
+        .fn()
+        .mockResolvedValue(["user-commenter", "user-third", "user-author"]),
+      createComment: vi.fn().mockResolvedValue({
+        id: "comment-3",
+        postId: "post-1",
+        authorId: "user-commenter",
+        parentId: "comment-1",
+        content: "Balasan ke diri sendiri",
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        author: { id: "user-commenter", name: "Hayam Wuruk", avatarUrl: null, role: "PLAYER" },
+        replies: [],
+      }),
+      softDeleteComment: vi.fn(),
+    };
+
+    const useCase = new ForumUseCase(fakeRepo);
+    await useCase.createComment("post-1", commenterSession, {
+      content: "Balasan ke diri sendiri",
+      parentId: "comment-1",
+    });
+
+    expect(notifySpy).toHaveBeenCalledTimes(2);
+    const notifiedRecipients = notifySpy.mock.calls.map(
+      (call) => call[0].recipientId
+    );
+    expect(new Set(notifiedRecipients)).toEqual(
+      new Set(["user-author", "user-third"])
+    );
+    expect(notifiedRecipients).not.toContain("user-commenter");
+    for (const call of notifySpy.mock.calls) {
+      expect(call[0]).toEqual(
+        expect.objectContaining({
+          actorId: "user-commenter",
+          type: "FORUM_REPLY",
+          postId: "post-1",
+          commentId: "comment-3",
+          targetUrl: "/user/forum?postId=post-1&commentId=comment-3",
+        })
+      );
+    }
   });
 
   it("dispatches FCM push and deactivates invalid tokens", async () => {
@@ -225,6 +384,7 @@ describe("ForumUseCase & NotificationUseCase (FCM)", () => {
       createPost: createPostSpy,
       softDeletePost: vi.fn(),
       findCommentById: vi.fn(),
+      listCommentAuthorIdsByPostId: vi.fn().mockResolvedValue([]),
       createComment: vi.fn(),
       softDeleteComment: vi.fn(),
     };

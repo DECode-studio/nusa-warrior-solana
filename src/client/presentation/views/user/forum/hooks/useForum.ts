@@ -207,6 +207,9 @@ export function useForum(): UseForumResult {
       const forumUseCase = getService(FORUM_USECASE_TOKEN);
       await forumUseCase.createComment(input);
       await Promise.all([loadPostDetail(input.postId), refreshPosts()]);
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("nusa:notifications:refresh"));
+      }
       return true;
     } catch (error) {
       setErrorMessage(
